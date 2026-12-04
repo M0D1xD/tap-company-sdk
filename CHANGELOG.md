@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.5.0](https://github.com/M0D1xD/tap-company-sdk/compare/v1.4.0...v1.5.0) (2026-12-04)
+
+
+### Features
+
+* test mode credentials ([55eec52](https://github.com/M0D1xD/tap-company-sdk/commit/55eec525b44e0b0523b253c93f7246cbb73dc3c4))
+* test mode credentials ([ebd4e0b](https://github.com/M0D1xD/tap-company-sdk/commit/ebd4e0bcc71808f900cd4eba02d899227f8718c3))
+
+
+### Miscellaneous Chores
+
+* **deps:** allow PHPUnit 13 and test on PHP 8.5 ([a6d9ec3](https://github.com/M0D1xD/tap-company-sdk/commit/a6d9ec3bc7959a476a0e148e8166b3b4528501ff))
+* **deps:** allow PHPUnit 13 and test on PHP 8.5 ([df8771a](https://github.com/M0D1xD/tap-company-sdk/commit/df8771a17b31fec45ba6518419519e1bfd9ddf7e))
+
 ## [1.4.0](https://github.com/M0D1xD/tap-company-sdk/compare/v1.3.0...v1.4.0) (2026-08-18)
 
 
