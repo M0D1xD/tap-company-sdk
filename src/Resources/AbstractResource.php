@@ -6,6 +6,7 @@ namespace TapCompany\LaravelSdk\Resources;
 
 use TapCompany\LaravelSdk\Data\TapObject;
 use TapCompany\LaravelSdk\Http\TapHttpClient;
+use TapCompany\LaravelSdk\Support\Credentials;
 
 abstract class AbstractResource
 {
@@ -19,7 +20,7 @@ abstract class AbstractResource
      */
     protected function withMerchant(array $payload): array
     {
-        $merchantId = config('tap.merchant_id');
+        $merchantId = Credentials::merchantId();
 
         if ($merchantId && ! isset($payload['merchant'])) {
             $payload['merchant'] = ['id' => (string) $merchantId];

@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Http;
 use TapCompany\LaravelSdk\Data\TapObject;
 use TapCompany\LaravelSdk\Exceptions\ApiRequestException;
 use TapCompany\LaravelSdk\Exceptions\TapException;
+use TapCompany\LaravelSdk\Support\Credentials;
 use TapCompany\LaravelSdk\Support\TapRequestLogger;
 
 class TapHttpClient
@@ -34,14 +35,43 @@ class TapHttpClient
         protected int $retryTimes = 2,
         protected int $retrySleep = 200,
         ?TapRequestLogger $logger = null,
+        protected ?string $testSecretKey = null,
     ) {
+        $this->logger = $logger ?? new TapRequestLogger;
+    }
+
+    /**
+     * Whether requests are currently sent with the test secret key.
+     */
+    public function isTestMode(): bool
+    {
+        return Credentials::isTestMode();
+    }
+
+    /**
+     * The secret key for the current mode. Test mode never falls back to the live key.
+     *
+     * @throws TapException
+     */
+    public function activeSecretKey(): string
+    {
+        if ($this->isTestMode()) {
+            if ((string) $this->testSecretKey === '') {
+                throw new TapException(
+                    'Tap test mode is enabled but the test secret key is not configured. Set TAP_SECRET_KEY_TEST, config(\'tap.secret_key_test\'), or Tap::configure([\'secret_key_test\' => \'...\']).',
+                );
+            }
+
+            return (string) $this->testSecretKey;
+        }
+
         if ($this->secretKey === '') {
             throw new TapException(
                 'Tap secret key is not configured. Set TAP_SECRET_KEY, config(\'tap.secret_key\'), or Tap::configure([\'secret_key\' => \'...\']).',
             );
         }
 
-        $this->logger = $logger ?? new TapRequestLogger;
+        return $this->secretKey;
     }
 
     /**
@@ -202,7 +232,7 @@ class TapHttpClient
     protected function pendingRequest(array $headers = []): PendingRequest
     {
         $request = Http::baseUrl(rtrim($this->baseUrl, '/').'/')
-            ->withToken($this->secretKey)
+            ->withToken($this->activeSecretKey())
             ->acceptJson()
             ->asJson()
             ->timeout($this->timeout)

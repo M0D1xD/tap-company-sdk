@@ -138,6 +138,7 @@ Route::post('/my/tap-webhook', function (Request $request) {
 ## Signature and responses
 
 - Tap sends an HMAC-SHA256 signature in the header named by `tap.webhook.header` (default `hashstring`). The controller also accepts the capitalized form (`Hashstring`).
+- The signature is accepted if it matches **either** `tap.secret_key` (live) or `tap.secret_key_test` (`TAP_SECRET_KEY_TEST`), because Tap signs test-mode webhooks with the test secret. This doesn't depend on the current test-mode setting. Use the payload's `live_mode` field to tell the two apart in your listeners.
 - **Valid:** `200` with `{"received": true}`
 - **Invalid signature:** `400` with `{"message": "Invalid Tap webhook signature."}`
 
@@ -146,6 +147,7 @@ See [`examples/webhooks.md`](examples/webhooks.md) for the hashstring formula an
 ```php
 Tap::webhooks()->validateOrFail($request->all(), $request->header('hashstring'));
 // or: Tap::webhooks()->isValid($payload, $hash);
+// compute a hash for a specific key (e.g. in tests): Tap::webhooks()->compute($payload, 'sk_test_...');
 ```
 
 ## Logging

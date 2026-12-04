@@ -14,6 +14,7 @@ class TapRequestLogger
     protected const REDACT_KEYS = [
         'authorization',
         'secret_key',
+        'secret_key_test',
         'secret',
         'password',
         'cvc',
