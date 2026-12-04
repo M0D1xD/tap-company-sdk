@@ -10,14 +10,16 @@ use TapCompany\LaravelSdk\Support\Currency;
 
 class SignatureValidator
 {
-    public function __construct(protected string $secretKey)
-    {
+    public function __construct(
+        protected string $secretKey,
+        protected ?string $testSecretKey = null,
+    ) {
     }
 
     /**
      * @param  array<string, mixed>  $payload
      */
-    public function compute(array $payload): string
+    public function compute(array $payload, ?string $secretKey = null): string
     {
         $object = (string) ($payload['object'] ?? '');
 
@@ -26,7 +28,7 @@ class SignatureValidator
             default => $this->paymentString($payload),
         };
 
-        return hash_hmac('sha256', $toBeHashed, $this->secretKey);
+        return hash_hmac('sha256', $toBeHashed, $secretKey ?? $this->secretKey);
     }
 
     /**
@@ -38,7 +40,14 @@ class SignatureValidator
             return false;
         }
 
-        return hash_equals($this->compute($payload), $providedHash);
+        // Tap signs test-mode webhooks with the test secret, so accept either key.
+        foreach ([$this->secretKey, $this->testSecretKey] as $key) {
+            if ($key !== null && $key !== '' && hash_equals($this->compute($payload, $key), $providedHash)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

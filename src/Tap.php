@@ -21,6 +21,7 @@ use TapCompany\LaravelSdk\Resources\Merchants;
 use TapCompany\LaravelSdk\Resources\Payouts;
 use TapCompany\LaravelSdk\Resources\Refunds;
 use TapCompany\LaravelSdk\Resources\Tokens;
+use TapCompany\LaravelSdk\Support\Credentials;
 use TapCompany\LaravelSdk\Webhooks\SignatureValidator;
 
 class Tap
@@ -76,6 +77,39 @@ class Tap
         config([
             'tap' => array_replace_recursive(config('tap', []), $config),
         ]);
+    }
+
+    /**
+     * Switch between the live and test credentials at runtime.
+     *
+     * Overrides TAP_TEST_MODE for the rest of the request / process.
+     */
+    public function testMode(bool $enabled = true): static
+    {
+        config(['tap.test_mode' => $enabled]);
+
+        return $this;
+    }
+
+    public function isTestMode(): bool
+    {
+        return Credentials::isTestMode();
+    }
+
+    /**
+     * Public key for the current mode, e.g. to pass to the client-side Card SDK.
+     */
+    public function publicKey(): ?string
+    {
+        return Credentials::publicKey();
+    }
+
+    /**
+     * Merchant ID for the current mode.
+     */
+    public function merchantId(): ?string
+    {
+        return Credentials::merchantId();
     }
 
     public function client(): TapHttpClient

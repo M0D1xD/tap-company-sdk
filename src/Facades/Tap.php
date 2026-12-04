@@ -25,6 +25,10 @@ use TapCompany\LaravelSdk\Resources\Tokens;
 use TapCompany\LaravelSdk\Webhooks\SignatureValidator;
 
 /**
+ * @method static \TapCompany\LaravelSdk\Tap testMode(bool $enabled = true)
+ * @method static bool isTestMode()
+ * @method static string|null publicKey()
+ * @method static string|null merchantId()
  * @method static TapHttpClient client()
  * @method static SignatureValidator webhooks()
  * @method static \TapCompany\LaravelSdk\Tap dump()

@@ -27,15 +27,37 @@ You can supply any Tap setting via **`.env`**, the **published config file**, or
 Copy [`.env.example`](.env.example) into your Laravel app `.env` (or merge the `TAP_*` keys):
 
 ```env
-TAP_SECRET_KEY=sk_test_xxx
-TAP_PUBLIC_KEY=pk_test_xxx
+TAP_SECRET_KEY=sk_live_xxx
+TAP_PUBLIC_KEY=pk_live_xxx
 TAP_MERCHANT_ID=your_merchant_id
+TAP_TEST_MODE=false
+TAP_SECRET_KEY_TEST=sk_test_xxx
+TAP_PUBLIC_KEY_TEST=pk_test_xxx
+TAP_MERCHANT_ID_TEST=your_test_merchant_id
 TAP_BASE_URL=https://api.tap.company/v2/
 TAP_WEBHOOK_ENABLED=true
 TAP_WEBHOOK_PATH=tap/webhook
 TAP_LOGGING_ENABLED=true
 TAP_DEBUG=false
 ```
+
+### Test mode
+
+Set the `*_TEST` variables alongside your live keys. When test mode is on, the SDK uses `TAP_SECRET_KEY_TEST`, `TAP_PUBLIC_KEY_TEST` and `TAP_MERCHANT_ID_TEST` instead of the live values. Tap uses the same API URL for both modes, so only the credentials change.
+
+`TAP_TEST_MODE` sets the default. To switch at runtime (for example, when your front end or an admin toggle asks for test mode), call `Tap::testMode()` before making requests. The runtime call overrides the env value:
+
+```php
+Tap::testMode($request->boolean('test_mode'));   // or Tap::testMode() / Tap::testMode(false)
+
+Tap::isTestMode();   // bool
+Tap::publicKey();    // pk_test_… or pk_live_…, for the client-side Card SDK
+Tap::merchantId();   // merchant ID for the current mode
+
+Tap::charges()->create($payload); // sent with the matching secret key and merchant.id
+```
+
+`Tap::configure(['test_mode' => true])` works as well. Test mode never falls back to the live keys. If `TAP_SECRET_KEY_TEST` is missing, requests throw a `TapException` instead of reaching Tap with live credentials. The webhook endpoint accepts signatures made with either the live or the test secret (see [`docs/webhooks.md`](docs/webhooks.md#signature-and-responses)).
 
 ### Request logging
 

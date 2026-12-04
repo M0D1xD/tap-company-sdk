@@ -26,11 +26,15 @@ class TapServiceProvider extends ServiceProvider
                 retryTimes: (int) config('tap.retry.times', 2),
                 retrySleep: (int) config('tap.retry.sleep', 200),
                 logger: $app->make(TapRequestLogger::class),
+                testSecretKey: (string) config('tap.secret_key_test', '') ?: null,
             );
         });
 
         $this->app->singleton(SignatureValidator::class, function (): SignatureValidator {
-            return new SignatureValidator((string) config('tap.secret_key', ''));
+            return new SignatureValidator(
+                (string) config('tap.secret_key', ''),
+                (string) config('tap.secret_key_test', '') ?: null,
+            );
         });
 
         $this->app->singleton(Tap::class, function ($app): Tap {
